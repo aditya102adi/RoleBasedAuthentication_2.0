@@ -1,6 +1,7 @@
 package com.example.demo.controller;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,12 +26,20 @@ public class UserController {
 	
 	
 	@PostMapping("/login")
-	public String login(@ModelAttribute UserRequest userRequest) {
+	public String login(@ModelAttribute UserRequest userRequest, Model m) {
 		
 		String message = authenticationService.verifyUser(userRequest);
 		
-		return message;
+		// Sending the control in correct path
+		if(message.equals("invalid")) {
+			m.addAttribute("errorMessage", "Wrong Credentials. Try Again");
+			return "login";
+		}
+		else if(message.equals("admin")) {
+			return "admin";
+		}
+		else {
+			return "user";
+		}
 	}
-	
-	
 }
